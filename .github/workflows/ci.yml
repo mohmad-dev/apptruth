@@ -32,11 +32,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run tests
-        run: npm test
-
       - name: Build
         run: npm run build
+
+      - name: Run tests
+        run: npm test
 
       - name: CLI smoke check
         run: node dist/cli.js --version && node dist/cli.js --help
