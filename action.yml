@@ -1,0 +1,46 @@
+name: 'AppTruth'
+description: 'Zero-dependency live production truth & health verifier (HTTP contracts, security headers, exposure probes, TLS & runtime invariants).'
+author: 'mohmad-dev'
+branding:
+  icon: 'activity'
+  color: 'green'
+
+inputs:
+  url:
+    description: 'Target URL to verify (optional if config is provided)'
+    required: false
+    default: ''
+  config:
+    description: 'Path to apptruth.json manifest'
+    required: false
+    default: ''
+  format:
+    description: 'Output format (pretty, json, sarif, github)'
+    required: false
+    default: 'github'
+  strict:
+    description: 'Fail on warnings in addition to errors/critical (true or false)'
+    required: false
+    default: 'false'
+  timeout:
+    description: 'Request timeout in milliseconds'
+    required: false
+    default: '8000'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Run AppTruth
+      shell: bash
+      run: |
+        ARGS=("check")
+        if [ -n "${{ inputs.url }}" ]; then ARGS+=("${{ inputs.url }}"); fi
+        if [ -n "${{ inputs.config }}" ]; then ARGS+=("--config" "${{ inputs.config }}"); fi
+        ARGS+=("--format" "${{ inputs.format }}" "--timeout" "${{ inputs.timeout }}")
+        if [ "${{ inputs.strict }}" = "true" ]; then ARGS+=("--strict"); fi
+        npx --yes @mohmad-dev/apptruth@1.0.0 "${ARGS[@]}"
